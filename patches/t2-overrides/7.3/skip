@@ -3,3 +3,6 @@
 
 # Linux 7.3.5 already maps the msgbuf RX packet IDs DMA_BIDIRECTIONAL (stable backport)
 9005-wifi-brcmfmac-map-msgbuf-RX-packet-IDs-bidirectional.patch
+
+# Linux 7.3.6 already has appletbdrm suspend and resume (t2linux dropped the patch in bb1030b)
+5002-drm-appletbdrm-Add-suspend-and-resume-support.patch

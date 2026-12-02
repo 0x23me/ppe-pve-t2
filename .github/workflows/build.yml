@@ -26,6 +26,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # A build fills about 40G in the cache volume (7.3: build-output 36G; 7.0: its build
+      # directory 35G) and the ccache may grow from 18G to its 30G limit: 60G leaves some headroom.
+      - name: Check free disk space
+        run: |
+          free=$(df -B1G --output=avail "$(docker info -f '{{.DockerRootDir}}')" | tail -1 | tr -d ' ')
+          if [ "$free" -lt 60 ]; then
+            echo "::error::Only ${free}G free on the Docker disk, a kernel build needs 60G"
+            exit 1
+          fi
+          echo "${free}G free on the Docker disk"
+
       - name: Set up Docker
         run: |
           echo "==> Docker version"
@@ -145,6 +156,17 @@ jobs:
               }
             });
             console.log('Triggered publish workflow');
+
+      # The packages are in the workspace and uploaded by now. Delete both trains' build output
+      # from the cache volume, keeping the source checkouts and the ccache. Also after a failed
+      # build: each build only cleans its own train's tree, and only after the disk space check.
+      - name: Clean up build output
+        if: always()
+        run: |
+          docker run --rm -v pve-kernel-build-cache:/cache debian:trixie \
+            sh -c 'rm -rf /cache/work/proxmox-kernel/build-output /cache/work/pve-kernel/proxmox-kernel-*'
+          docker builder prune -f
+          df -h "$(docker info -f '{{.DockerRootDir}}')"
 
       # Dispatched builds run as github-actions[bot], so GitHub mails nobody when they fail.
       # Each train gets one open issue "Kernel build failed: <train>" with the label build-failure,

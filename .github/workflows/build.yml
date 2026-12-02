@@ -12,10 +12,11 @@ on:
         required: true
         type: string
 
-# Push versions.json (contents) and dispatch publish.yml (actions)
+# Push versions.json (contents), dispatch publish.yml (actions) and report failures (issues)
 permissions:
   actions: write
   contents: write
+  issues: write
 
 jobs:
   build:
@@ -144,3 +145,40 @@ jobs:
               }
             });
             console.log('Triggered publish workflow');
+
+      # Dispatched builds run as github-actions[bot], so GitHub mails nobody when they fail.
+      # Each train gets one open issue "Kernel build failed: <train>" with the label build-failure,
+      # assigned to soupdiver; later failures comment on it, the next good build closes it.
+      - name: Open or update the failure issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PVE_KERNEL_TAG: ${{ inputs.pve_kernel_tag }}
+        run: |
+          api() { curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          repo="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          title="Kernel build failed: $(echo "$PVE_KERNEL_TAG" | grep -oE '[0-9]+\.[0-9]+' | head -1)"
+          step=$(api "$repo/actions/runs/$GITHUB_RUN_ID/jobs" | jq -r '[.jobs[].steps[] | select(.conclusion == "failure") | .name][0] // "unknown"')
+          body="The build of $PVE_KERNEL_TAG failed in the step \"$step\": $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          issue=$(api "$repo/issues?state=open&labels=build-failure" | jq --arg t "$title" '[.[] | select(.title == $t) | .number][0] // empty')
+          if [ -n "$issue" ]; then
+            jq -n --arg body "$body" '{body: $body}' | api -X POST "$repo/issues/$issue/comments" -d @- > /dev/null
+          else
+            jq -n --arg title "$title" --arg body "$body" '{title: $title, body: $body, labels: ["build-failure"], assignees: ["soupdiver"]}' |
+              api -X POST "$repo/issues" -d @- > /dev/null
+          fi
+
+      - name: Close the failure issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PVE_KERNEL_TAG: ${{ inputs.pve_kernel_tag }}
+        run: |
+          api() { curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          repo="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          title="Kernel build failed: $(echo "$PVE_KERNEL_TAG" | grep -oE '[0-9]+\.[0-9]+' | head -1)"
+          for issue in $(api "$repo/issues?state=open&labels=build-failure" | jq --arg t "$title" '.[] | select(.title == $t) | .number'); do
+            jq -n --arg body "Built $PVE_KERNEL_TAG: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" '{body: $body}' |
+              api -X POST "$repo/issues/$issue/comments" -d @- > /dev/null
+            api -X PATCH "$repo/issues/$issue" -d '{"state": "closed", "state_reason": "completed"}' > /dev/null
+          done

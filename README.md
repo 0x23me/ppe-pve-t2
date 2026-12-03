@@ -178,9 +178,6 @@ To use a specific t2linux commit instead of auto-detection:
 2. Set `"pinned_t2linux_commit": "COMMIT_HASH"` under the series in `trains`
 3. Commit and push
 
-7.3 is pinned to t2linux `dd9b845`: newer t2linux commits rework the SMC drivers and
-don't apply to Proxmox's 7.3 yet.
-
 ## Adding a Series
 
 Add it to `trains` in `versions.json` with `"last_build": null`. The next daily

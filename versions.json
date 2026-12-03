@@ -12,7 +12,7 @@
       }
     },
     "7.3": {
-      "pinned_t2linux_commit": "dd9b845c30b3212ac5cbd7c18d0fc0bedb13e4fb",
+      "pinned_t2linux_commit": null,
       "last_build": {
         "pve_kernel_tag": "proxmox/7.3.7-1",
         "t2linux_commit": "dd9b845c30b3212ac5cbd7c18d0fc0bedb13e4fb",

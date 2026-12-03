@@ -91,7 +91,7 @@ jobs:
         if: always()
         run: docker run --rm -v "$PWD:/repo" debian:trixie chown -R "$(id -u):$(id -g)" /repo
 
-      # Branch builds are betas; versions.json tracks main's builds only, one entry per train
+      # Branch builds are tests; versions.json tracks main's builds only, one entry per train
       # (kernel series). Other trains' builds may have pushed since this run started, so update
       # the branch as it is now rather than the commit this run checked out.
       - name: Update versions.json
@@ -140,8 +140,9 @@ jobs:
           git commit -m "Update versions.json: ${{ inputs.pve_kernel_tag }}" || echo "No changes to commit"
           git push origin "HEAD:$GITHUB_REF_NAME" || echo "No changes to push"
 
-      # Publish from the same branch: main publishes the stable repo, any other branch the beta one
+      # Only main publishes; a branch build's packages stay in its run's artifacts for 30 days
       - name: Trigger publish workflow
+        if: github.ref == 'refs/heads/main'
         uses: actions/github-script@v9
         with:
           script: |

@@ -17,16 +17,14 @@ permissions:
   actions: read
   contents: write
 
-# Runs from main publish to apt.0x23.me as before; runs from any other branch go to apt.0x23.me/beta
-# and a GitHub pre-release, so a test build never reaches the stable repo. Each repo keeps the
-# newest build of every train (kernel series); publish-repo.sh reads APT_URL for that.
+# The repo keeps the newest build of every train (kernel series); publish-repo.sh reads APT_URL for that.
 env:
-  BETA: ${{ github.ref != 'refs/heads/main' }}
-  PREFIX: ${{ github.ref == 'refs/heads/main' && '.' || 'beta' }}
-  APT_URL: https://apt.0x23.me${{ github.ref != 'refs/heads/main' && '/beta' || '' }}
+  APT_URL: https://apt.0x23.me
 
 jobs:
   publish:
+    # Only main's builds are published (build.yml dispatches this from main only)
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, t2-kernel]
 
     steps:
@@ -66,20 +64,20 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
         run: |
           echo "==> Publishing repository"
-          bash scripts/publish-repo.sh build-artifacts/ "$PREFIX"
+          bash scripts/publish-repo.sh build-artifacts/
 
       # apt.0x23.me (nginx on r-worker): the deploy key only allows rsync into its html directory
       - name: Upload to apt.0x23.me
         run: |
           rsync -rlt --delete --chmod=D755,F644 \
             -e "ssh -i /var/lib/apt-publish/id_ed25519 -o ControlMaster=no -o ControlPath=none" \
-            docs/KEY.gpg docs/dists docs/pool "apt-publish@10.23.32.41:${PREFIX#.}"
+            docs/KEY.gpg docs/dists docs/pool apt-publish@10.23.32.41:
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ inputs.kernel_version }}${{ env.BETA == 'true' && format('-beta.{0}', inputs.run_id) || '' }}
-          name: ${{ env.BETA == 'true' && 'Beta' || 'Release' }} ${{ inputs.kernel_version }}
+          tag_name: v${{ inputs.kernel_version }}
+          name: Release ${{ inputs.kernel_version }}
           body: |
             ## Proxmox VE Kernel with T2 Mac Support
 
@@ -108,7 +106,6 @@ jobs:
             All packages are also available in the APT repository.
           files: build-artifacts/*.deb
           draft: false
-          prerelease: ${{ env.BETA == 'true' }}
-          make_latest: ${{ env.BETA != 'true' }}
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

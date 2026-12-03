@@ -8,7 +8,7 @@ REPO_NAME="ppe-pve-t2"
 DIST="trixie"
 COMPONENT="main"
 DEB_DIR="${1:-.}"  # Default to current directory
-PREFIX="${2:-.}"   # aptly publish prefix: "." for the stable repo, "beta" for branch builds
+PREFIX="${2:-.}"   # aptly publish prefix
 
 echo "==> Publishing packages to APT repository"
 echo "    Repository: ${REPO_NAME}"

@@ -39,7 +39,7 @@ build-docker: deps-image
 	@echo "==> Building kernel in Docker container (gcc, cached deps + sources)"
 	@echo "    T2LINUX_COMMIT: $(T2LINUX_COMMIT)"
 	@echo "    PVE_KERNEL_TAG: $(if $(PVE_KERNEL_TAG),$(PVE_KERNEL_TAG),newest buildable)"
-	docker run --rm \
+	docker run --rm --name pve-kernel-build \
 		--platform $(DOCKER_PLATFORM) \
 		-v "$(PWD):/repo" \
 		-v $(CACHE_VOLUME):/cache \

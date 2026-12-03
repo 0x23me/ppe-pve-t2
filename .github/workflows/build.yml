@@ -26,6 +26,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # The build runs in the container pve-kernel-build (Makefile), which keeps running when the job
+      # ends without its cleanup steps, e.g. when the runner restarts. Remove such a leftover first.
+      - name: Remove a leftover build container
+        run: docker rm -f pve-kernel-build 2>/dev/null || true
+
       # A build fills about 40G in the cache volume (7.3: build-output 36G; 7.0: its build
       # directory 35G) and the ccache may grow from 18G to its 30G limit: 60G leaves some headroom.
       - name: Check free disk space
@@ -48,6 +53,11 @@ jobs:
           make build-docker \
             PVE_KERNEL_TAG="${{ inputs.pve_kernel_tag }}" \
             T2LINUX_COMMIT="${{ inputs.t2linux_commit }}"
+
+      # Cancelling the job only stops the docker client; the build itself goes on in the container
+      - name: Stop the build container
+        if: cancelled()
+        run: docker rm -f pve-kernel-build 2>/dev/null || true
 
       - name: Find built packages
         id: packages

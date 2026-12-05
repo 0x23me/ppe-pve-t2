@@ -3,9 +3,9 @@ From: Build Bot <build@0x23me.github.io>
 Date: Sun, 1 Nov 2026 11:48:56 +0100
 Subject: [PATCH] Add T2 support
 
-Rename the kernel flavour to -pve-t2 and enable the T2 drivers
-(apple-bce, Touch Bar, BCM4377 Bluetooth). Since pve-kernel 7.0 the
-config options live in debian/rules.d/config-common.opts.
+Rename the kernel flavour to -pve-t2. The config options that enable
+the T2 drivers are in T2.opts, which build-kernel.sh appends to
+debian/rules.d/config-common.opts.
 
 Name the series metapackages proxmox-kernel-t2-X.Y and
 proxmox-headers-t2-X.Y so they don't collide with Proxmox's own
@@ -17,8 +17,7 @@ kernel, so proxmox-kernel-X.Y-t2 showed up as a bogus kernel "X.Y-t2".
  Makefile                          | 6 +++---
  debian/control.in                 | 4 ++--
  debian/rules                      | 2 +-
- debian/rules.d/config-common.opts | 6 ++++++
- 4 files changed, 12 insertions(+), 6 deletions(-)
+ 3 files changed, 6 insertions(+), 6 deletions(-)
 
 diff --git a/Makefile b/Makefile
 index d5006f7..3803aa9 100644
@@ -80,20 +79,6 @@ index d8a880c..ffb3e83 100755
  PMX_DEBUG_KERNEL_PKG=proxmox-kernel-$(KVNAME)-dbgsym
  PMX_HEADER_PKG=proxmox-headers-$(KVNAME)
  PMX_USR_HEADER_PKG=proxmox-kernel-libc-dev
-diff --git a/debian/rules.d/config-common.opts b/debian/rules.d/config-common.opts
-index 64505b4..23462c3 100644
---- a/debian/rules.d/config-common.opts
-+++ b/debian/rules.d/config-common.opts
-@@ -68,3 +68,9 @@
- -d CONFIG_N_GSM
- -d UBSAN_BOUNDS
- -e CONFIG_RUST
-+-m CONFIG_HID_APPLETB_BL
-+-m CONFIG_HID_APPLETB_KBD
-+-m CONFIG_DRM_APPLETBDRM
-+-m CONFIG_BT_HCIBCM4377
-+-m CONFIG_APPLE_BCE
-+-d CONFIG_VIDEO_SOLO6X10
 -- 
 2.54.0
 

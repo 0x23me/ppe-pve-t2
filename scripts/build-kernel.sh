@@ -157,6 +157,10 @@ git config user.email "build@0x23me.github.io"
 git config user.name "Build Bot"
 git am T2.patch
 
+# The config options for the T2 drivers go to the end of Proxmox's list. They aren't part of
+# T2.patch because Proxmox adds its own options at the end too, and each one broke the patch.
+cat "$REPO_ROOT/patches/T2.opts" >> debian/rules.d/config-common.opts
+
 # Sync submodules to the checked-out release. With a persistent work dir the
 # submodules may still be on an older release, so always update (cheap if current).
 echo "==> Updating submodules"

@@ -128,7 +128,7 @@ This repository uses a three-stage workflow to automatically build and publish k
 - Builds kernel in Docker container (debian:trixie)
 - Clones pve-kernel source at specific tag
 - Applies t2linux hardware support patches
-- Applies T2.patch (adds `-t2` suffix and enables T2 configs)
+- Applies T2.patch (adds `-t2` suffix) and appends T2.opts (enables T2 configs)
 - Compiles kernel packages (~30-60 minutes)
 - Uploads artifacts and updates `versions.json`
 
@@ -195,7 +195,8 @@ ppe-pve-t2/
 │   ├── build.yml           # Kernel build
 │   └── publish.yml         # APT publish
 ├── patches/
-│   └── T2.patch            # Build system modifications
+│   ├── T2.patch            # Build system modifications
+│   └── T2.opts             # Config options for the T2 drivers
 ├── scripts/
 │   ├── check-versions.sh   # Version comparison
 │   ├── find-t2-commit.sh   # Auto-detect t2linux commit

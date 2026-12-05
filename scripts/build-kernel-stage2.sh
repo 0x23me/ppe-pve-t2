@@ -101,6 +101,9 @@ git config user.email "build@0x23me.github.io"
 git config user.name "Build Bot"
 git am T2.patch
 
+# The config options for the T2 drivers, as in build-kernel.sh
+cat "$REPO_ROOT/patches/T2.opts" >> debian/rules.d/config-common.opts
+
 # Initialize submodules (only if not already initialized)
 if [ ! -d "submodules/ubuntu-kernel/.git" ] || [ ! -d "submodules/zfsonlinux/.git" ]; then
   echo "==> Initializing submodules"

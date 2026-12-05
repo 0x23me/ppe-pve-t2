@@ -56,8 +56,11 @@ for p in ../linux-t2-patches/*.patch; do
   echo "t2/$name" >> debian/patches/series
 done
 
-echo "==> Applying T2-proxmox-kernel.patch (package names and config)"
+# The config options for the T2 drivers go to the end of Proxmox's list. They aren't part of
+# the patch because Proxmox adds its own options at the end too, which breaks the patch.
+echo "==> Applying T2-proxmox-kernel.patch (package names) and adding the T2 config options"
 git apply "$REPO_ROOT/patches/T2-proxmox-kernel.patch"
+cat "$REPO_ROOT/patches/T2-proxmox-kernel.opts" >> debian/rules.d/config-common.opts
 
 # The ABI and firmware checks compare against Proxmox's last release; our T2 drivers add
 # symbols and firmware references, so without the baselines both checks are skipped.

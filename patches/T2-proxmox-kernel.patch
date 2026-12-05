@@ -2,9 +2,11 @@ Add T2 support to the proxmox-kernel.git packaging (7.3 and later)
 
 Rename the kernel flavour to -pve-t2 and the series metapackages to
 proxmox-kernel-t2-X.Y / proxmox-headers-t2-X.Y, as T2.patch does for the
-older pve-kernel layout, and enable the T2 drivers that Proxmox's config
-doesn't build yet: the T2 bus (T2BCE), APFS and the x86 SMC drivers.
-Touch Bar and BCM4377 Bluetooth are already enabled by Proxmox.
+older pve-kernel layout. The config options for the T2 drivers that
+Proxmox's config doesn't build yet are in T2-proxmox-kernel.opts, which
+build-proxmox-kernel.sh appends to debian/rules.d/config-common.opts:
+the T2 bus (T2BCE), APFS and the x86 SMC drivers. Touch Bar and BCM4377
+Bluetooth are already enabled by Proxmox.
 
 Also make usr-headers-install wait for the compile: it runs headers_install
 in the same tree, and with many build jobs the two race on the generated
@@ -12,8 +14,7 @@ uapi headers ("No rule to make target ... .tmp_ipcbuf.h").
 ---
  debian/control.in                 |  4 ++--
  debian/rules                      |  8 ++++----
- debian/rules.d/config-common.opts | 15 +++++++++++++++
- 3 files changed, 21 insertions(+), 6 deletions(-)
+ 2 files changed, 6 insertions(+), 6 deletions(-)
 
 diff --git a/debian/control.in b/debian/control.in
 index 09fa1a5..d901a53 100644
@@ -72,26 +73,3 @@ index f85e835..3a2b6a6 100755
  	rm -rf '$(PKG_DIR)'
  	mkdir -p  '$(PKG_DIR)'
  	$(MAKE) headers_install ARCH=$(KERNEL_HEADER_ARCH) INSTALL_HDR_PATH='$(CURDIR)'/$(OUT_DIR)
-diff --git a/debian/rules.d/config-common.opts b/debian/rules.d/config-common.opts
-index 38315b6..4ce69a0 100644
---- a/debian/rules.d/config-common.opts
-+++ b/debian/rules.d/config-common.opts
-@@ -70,3 +70,18 @@
- -e CONFIG_ANDROID_BINDER_IPC
- -e CONFIG_ANDROID_BINDERFS
- --set-str CONFIG_ANDROID_BINDER_DEVICES ""
-+-m CONFIG_T2BCE_CORE
-+-m CONFIG_T2BCE_VHCI
-+-m CONFIG_T2BCE_AUDIO
-+-m CONFIG_T2BCE_DMA
-+-m CONFIG_T2BCE_AVE
-+-m CONFIG_APFS_FS
-+-m CONFIG_MFD_MACSMC_CORE
-+-m CONFIG_MACSMC_ACPI
-+-m CONFIG_RTC_DRV_MACSMC
-+-m CONFIG_MACSMC_WDT
-+-m CONFIG_MACSMC_LIGHT
-+-m CONFIG_MACSMC_ACCEL
-+-m CONFIG_MACSMC_POWER
-+-m CONFIG_LEDS_MACSMC
-+-m CONFIG_SENSORS_MACSMC_HWMON

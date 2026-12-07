@@ -3,11 +3,11 @@
     "7.0": {
       "pinned_t2linux_commit": null,
       "last_build": {
-        "pve_kernel_tag": "proxmox-kernel-7.0.14-32",
+        "pve_kernel_tag": "proxmox-kernel-7.0.14-33",
         "t2linux_commit": "7ee7d19c38e5df31a386b2a0c35ca8f064003960",
         "t2linux_kver": "unknown",
-        "kernel_version": "7.0.14-32-pve-t2",
-        "built_at": "2026-12-05T08:46:01Z",
+        "kernel_version": "7.0.14-33-pve-t2",
+        "built_at": "2026-12-07T06:51:41Z",
         "status": "success"
       }
     },
@@ -71,6 +71,12 @@
       "t2linux_commit": "7ee7d19c38e5df31a386b2a0c35ca8f064003960",
       "kernel_version": "7.0.14-32-pve-t2",
       "built_at": "2026-12-05T08:46:01Z"
+    },
+    {
+      "pve_kernel_tag": "proxmox-kernel-7.0.14-33",
+      "t2linux_commit": "7ee7d19c38e5df31a386b2a0c35ca8f064003960",
+      "kernel_version": "7.0.14-33-pve-t2",
+      "built_at": "2026-12-07T06:51:41Z"
     }
   ]
 }

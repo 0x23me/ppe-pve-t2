@@ -18,7 +18,7 @@
         "t2linux_commit": "210dd28b751eb389c55e25689aa042d3b6d992f9",
         "t2linux_kver": "unknown",
         "kernel_version": "7.3.8-1-pve-t2",
-        "built_at": "2026-12-09T10:57:13Z",
+        "built_at": "2026-12-11T01:55:33Z",
         "status": "success"
       }
     }
@@ -83,6 +83,12 @@
       "t2linux_commit": "210dd28b751eb389c55e25689aa042d3b6d992f9",
       "kernel_version": "7.3.8-1-pve-t2",
       "built_at": "2026-12-09T10:57:13Z"
+    },
+    {
+      "pve_kernel_tag": "proxmox/7.3.8-1",
+      "t2linux_commit": "210dd28b751eb389c55e25689aa042d3b6d992f9",
+      "kernel_version": "7.3.8-1-pve-t2",
+      "built_at": "2026-12-11T01:55:33Z"
     }
   ]
 }

@@ -56,6 +56,14 @@ for p in ../linux-t2-patches/*.patch; do
   echo "t2/$name" >> debian/patches/series
 done
 
+# Our own kernel patches in patches/kernel/<major.minor>/ go last: some change t2linux's drivers
+for p in "$REPO_ROOT"/patches/kernel/"$KERNEL_MAJMIN"/*.patch; do
+  [ -e "$p" ] || continue
+  echo "    Adding own patch: $(basename "$p")"
+  cp "$p" debian/patches/t2/
+  echo "t2/$(basename "$p")" >> debian/patches/series
+done
+
 # The config options for the T2 drivers go to the end of Proxmox's list. They aren't part of
 # the patch because Proxmox adds its own options at the end too, which breaks the patch.
 echo "==> Applying T2-proxmox-kernel.patch (package names) and adding the T2 config options"

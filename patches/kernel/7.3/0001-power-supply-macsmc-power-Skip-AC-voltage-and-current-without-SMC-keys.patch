@@ -1,0 +1,50 @@
+From 19305eab149ce0ae61fd730713d7dbfc98da899d Mon Sep 17 00:00:00 2001
+From: felix <in@0x23.me>
+Date: Fri, 11 Dec 2026 01:31:41 +0100
+Subject: [PATCH] power: supply: macsmc-power: Skip AC voltage and current
+ without SMC keys
+
+On x86 Macs the AC supply always registers current_now, and registers
+voltage_now on every Mac without a battery. Without a battery the two
+properties are read from the SMC keys ID2R and VD2R, but the driver
+never checks that these keys exist. The Macmini8,1 (T2) has neither,
+so every read of the two properties fails with -EIO and the power
+supply core logs:
+
+  power_supply macsmc-ac: driver failed to report `voltage_now' property: -5
+  power_supply macsmc-ac: driver failed to report `current_now' property: -5
+
+Any read of the supply's properties through sysfs or uevent triggers
+this, for example node-exporter's power_supply collector logs about
+ten such warnings per scrape.
+
+Register current_now and voltage_now only if the SMC has the key the
+property is read from: ID0R and VD0R with a battery, ID2R and VD2R
+without one. This extends the existing VD0R check to the other three
+keys.
+---
+ drivers/power/supply/macsmc-power.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/power/supply/macsmc-power.c b/drivers/power/supply/macsmc-power.c
+index 2ebf620..25defa2 100644
+--- a/drivers/power/supply/macsmc-power.c
++++ b/drivers/power/supply/macsmc-power.c
+@@ -1304,12 +1304,15 @@ static int macsmc_power_probe(struct platform_device *pdev)
+ 		props[nprops++] = POWER_SUPPLY_PROP_ONLINE;
+ 
+ 		if (smc->is_acpi) {
+-			props[nprops++] = POWER_SUPPLY_PROP_CURRENT_NOW;
++			if (apple_smc_key_exists(power->smc, power->has_battery ?
++						 SMC_KEY(ID0R) : SMC_KEY(ID2R)))
++				props[nprops++] = POWER_SUPPLY_PROP_CURRENT_NOW;
+ 			props[nprops++] = POWER_SUPPLY_PROP_POWER_NOW;
+ 			if (apple_smc_key_exists(power->smc, SMC_KEY(PD0R)))
+ 				power->has_pd0r = true;
+ 			/* MacBookPro5,x and 7,x dosent have VD0R key or any equivalent */
+-			if (!power->has_battery || apple_smc_key_exists(power->smc, SMC_KEY(VD0R)))
++			if (apple_smc_key_exists(power->smc, power->has_battery ?
++						 SMC_KEY(VD0R) : SMC_KEY(VD2R)))
+ 				props[nprops++] = POWER_SUPPLY_PROP_VOLTAGE_NOW;
+ 			if (apple_smc_key_exists(power->smc, SMC_KEY(ACPW)))
+ 				props[nprops++] = POWER_SUPPLY_PROP_INPUT_POWER_LIMIT;

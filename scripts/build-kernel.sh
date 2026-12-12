@@ -152,10 +152,11 @@ fi
 echo "==> Applying T2.patch (build system modifications)"
 cp "$REPO_ROOT/patches/T2.patch" ./
 
-# Apply T2.patch to modify Makefile and debian/rules
+# Apply T2.patch to modify Makefile and debian/rules. -3 merges it when Proxmox changed lines
+# next to ours (7.0.14-34 added a line to the Makefile); a change to our own lines still fails.
 git config user.email "build@0x23me.github.io"
 git config user.name "Build Bot"
-git am T2.patch
+git am -3 T2.patch
 
 # The config options for the T2 drivers go to the end of Proxmox's list. They aren't part of
 # T2.patch because Proxmox adds its own options at the end too, and each one broke the patch.

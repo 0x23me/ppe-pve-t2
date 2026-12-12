@@ -65,10 +65,10 @@ diff --git a/drivers/gpu/drm/i915/display/intel_quirks.h b/drivers/gpu/drm/i915/
 index 970a4fe52..d2b8e9183 100644
 --- a/drivers/gpu/drm/i915/display/intel_quirks.h
 +++ b/drivers/gpu/drm/i915/display/intel_quirks.h
-@@ -23,6 +23,7 @@ enum intel_quirk_id {
- 	QUIRK_EDP_LIMIT_RATE_HBR2,
+@@ -24,6 +24,7 @@ enum intel_quirk_id {
  	QUIRK_DISABLE_EDP_PANEL_REPLAY,
  	QUIRK_DISABLE_PSR2,
+ 	QUIRK_ENABLE_DPCD_BACKLIGHT,
 +	QUIRK_DDI_A_FORCE_4_LANES,
  };
  

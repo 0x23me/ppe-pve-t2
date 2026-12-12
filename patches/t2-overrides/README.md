@@ -11,6 +11,8 @@ t2linux patches with the same file name, for the matching kernel series only.
 
 - `2008-i915-4-lane-quirk-for-mbp15-1.patch`: i915 quirk list gained new entries
   (QUIRK_DISABLE_PSR2 etc.); quirk appended at the new end of the enum/table.
+  Rebased again for 7.0.14-34 (Ubuntu-7.0.0-51.51), which added
+  QUIRK_ENABLE_DPCD_BACKLIGHT at the end of the enum.
 - `3001-applesmc-convert-static-structures-to-drvdata.patch`: upstream already
   added the destroy_workqueue() error path to applesmc_create_key_backlight().
 - `4001-asahi-trackpad.patch`: upstream now has its own magicmouse_reset_resume()

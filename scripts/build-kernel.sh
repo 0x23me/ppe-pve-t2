@@ -162,6 +162,11 @@ git am -3 T2.patch
 # T2.patch because Proxmox adds its own options at the end too, and each one broke the patch.
 cat "$REPO_ROOT/patches/T2.opts" >> debian/rules.d/config-common.opts
 
+# The firmware check compares against the list of Proxmox's last firmware package. They update
+# that list in a commit after the version bump we build, so a release that needs new firmware
+# (7.0.14-36: one file for xe) fails the check. Without the list the check is skipped.
+rm -f fwlist-previous-*
+
 # Sync submodules to the checked-out release. With a persistent work dir the
 # submodules may still be on an older release, so always update (cheap if current).
 echo "==> Updating submodules"

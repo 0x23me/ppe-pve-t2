@@ -32,6 +32,6 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
   perl-modules rsync sphinx-common xmlto zlib1g-dev gawk \
   clang lld llvm \
   bindgen rustc rust-src rustfmt rust-clippy \
-  ccache
+  ccache pkgconf
 
 echo "==> Stage 1 complete!"

@@ -1,0 +1,104 @@
+name: Fix a failed build
+
+# build.yml starts this when a build on main fails. An agent (Claude Code) on b-nixdev looks for the cause
+# and changes the files; it has no GitHub token. The steps after it commit, push and start the build again.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'The failed run of build.yml'
+        required: true
+        type: string
+      pve_kernel_tag:
+        required: true
+        type: string
+      t2linux_commit:
+        required: true
+        type: string
+      issue:
+        description: 'The failure issue'
+        required: true
+        type: string
+      attempt:
+        description: 'Which try this is for the same release'
+        required: true
+        type: string
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+
+jobs:
+  fix:
+    runs-on: [self-hosted, kernel-fix]
+    timeout-minutes: 90
+    env:
+      RUN_ID: ${{ inputs.run_id }}
+      PVE_KERNEL_TAG: ${{ inputs.pve_kernel_tag }}
+      T2LINUX_COMMIT: ${{ inputs.t2linux_commit }}
+      ISSUE: ${{ inputs.issue }}
+      ATTEMPT: ${{ inputs.attempt }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The failed run starts this one from its last steps; its log is there once it has ended
+      - name: Get the log of the failed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch "$RUN_ID" --interval 10 > /dev/null || true
+          gh run view "$RUN_ID" --log-failed > "$RUNNER_TEMP/failed.log"
+          test -s "$RUNNER_TEMP/failed.log"
+
+      # The Claude login is in the runner's environment (homelab/nixos/hosts/b-nixdev in s0y-infra)
+      - name: Let the agent fix it
+        run: |
+          echo "::add-mask::$CLAUDE_CODE_OAUTH_TOKEN"
+          export FAILED_LOG="$RUNNER_TEMP/failed.log"
+          claude -p --model opus --dangerously-skip-permissions --no-session-persistence --output-format json \
+            --json-schema '{"type":"object","properties":{"action":{"enum":["fixed","retry","give_up"]},"commit_message":{"type":"string"},"comment":{"type":"string"}},"required":["action","comment"]}' \
+            < .github/fix-build.md > "$RUNNER_TEMP/result.json"
+          jq -e .structured_output "$RUNNER_TEMP/result.json"
+
+      - name: Push the fix and build again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          answer() { jq -r ".structured_output.$1 // empty" "$RUNNER_TEMP/result.json"; }
+          case "$(answer action)" in
+            fixed)
+              git add -A
+              if git diff --cached --quiet || ! git diff --cached --quiet -- .github versions.json; then
+                echo "::error::The agent changed nothing, or files it must not change"
+                exit 1
+              fi
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git commit -q -m "$(answer commit_message)"
+              url="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+              git pull -q --rebase "$url" main
+              git push -q "$url" HEAD:main
+              note="Pushed $(git rev-parse HEAD), building again." ;;
+            retry) note="Building again without a change." ;;
+            *)
+              gh issue comment "$ISSUE" --body "$(answer comment)"
+              exit 1 ;;
+          esac
+          gh issue comment "$ISSUE" --body "$(answer comment)"$'\n\n'"$note"
+          gh workflow run build.yml --ref main -f pve_kernel_tag="$PVE_KERNEL_TAG" -f t2linux_commit="$T2LINUX_COMMIT" -f fix_attempt="$ATTEMPT"
+
+      # build.yml starts no more fixes while the issue has this label
+      - name: Leave it to the owner
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create needs-human --force --color d93f0b --description "The agent could not fix this build"
+          gh issue edit "$ISSUE" --add-label needs-human
+          gh issue comment "$ISSUE" --body "@soupdiver the agent stopped here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

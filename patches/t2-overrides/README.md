@@ -32,6 +32,8 @@ From 7.3 on, Proxmox builds the kernel from proxmox-kernel.git (see
 quilt series and applied with fuzz 0, so a patch that only applies with fuzz or a
 three-way merge needs an override.
 
+- `2008-i915-4-lane-quirk-for-mbp15-1.patch`: the quirk enum gained
+  QUIRK_ENABLE_DPCD_BACKLIGHT; the new quirk goes after it.
 - `3008-treewide-Add-a-flag-to-detect-the-Apple-T2-chip.patch`: Proxmox carries
   Ubuntu's patch loading MOKx certs in load_uefi.c, which moves the context of the
   T2 cert-skip hunk; three-way merged, same change.

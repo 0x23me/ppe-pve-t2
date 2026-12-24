@@ -6,3 +6,6 @@
 
 # Linux 7.3.6 already has appletbdrm suspend and resume (t2linux dropped the patch in bb1030b)
 5002-drm-appletbdrm-Add-suspend-and-resume-support.patch
+
+# Linux 7.3.11 already takes the MacBookPro16,1's UCLK levels from the VBIOS (t2linux dropped the patch in 7334690)
+7004-drm-amd-pm-use-the-VBIOS-trained-UCLK-levels-on-the-MacBookPro16-1.patch
